@@ -7,6 +7,9 @@ import { authuser } from "../middleware/auth.middleware.js";
 const authRouter = Router();
 
 authRouter.post("/register",registerValidation,register);
+authRouter.get("/register", (req, res) => {
+    res.redirect(302, "/register");
+});
 
 authRouter.get("/verify-email",verifyemail)
 

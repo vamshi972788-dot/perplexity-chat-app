@@ -19,6 +19,10 @@ export const router = createBrowserRouter([
     path: '/register',
     element: <Register />,
   },
+  {
+    path: '/api/auth/register',
+    element: <Navigate to="/register" replace />,
+  },
 
   {
     path: "/dashboard",

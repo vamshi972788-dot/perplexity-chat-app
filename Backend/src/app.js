@@ -58,6 +58,13 @@ app.use(morgan("dev"));
 app.use("/api/auth", authRouter);
 app.use("/api/chats", chatRouter);
 
+app.use("/api", (req, res) => {
+    res.status(404).json({
+        message: "API endpoint not found",
+        success: false
+    });
+});
+
 // React Router fallback
 app.get(/.*/, (req, res) => {
     res.sendFile("index.html", { root: "./public" });
