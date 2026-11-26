@@ -1,38 +1,35 @@
-
-import nodemailer from "nodemailer";
-
-const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    family: 4,
-    secure: false,
-    requireTLS: true,
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 30000,
-    auth:{
-        type: 'OAuth2',
-        user: process.env.GOOGLE_USER,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
-        clientId: process.env.GOOGLE_CLIENT_ID
-    }
-})
-
-transporter.verify()
-.then(() =>{console.log("email transporter ready to send emails")})
-.catch((err) =>{console.error("email transporter verfication failed",err)});
+const resendApiUrl = "https://api.resend.com/emails";
 
 export async function sendEmail({to,subject,html,text}){
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM_EMAIL;
 
-    const mailoption ={
-        from:process.env.GOOGLE_USER,
-        to,
-        subject,
-        html,
-        text
-    };
+    if (!apiKey || !from) {
+        throw new Error("Email service is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL.");
+    }
 
-    const details = await transporter.sendMail(mailoption);
-    console.log("Email sent:",details)
+    const response = await fetch(resendApiUrl, {
+        method: "POST",
+        headers: {
+            Authorization: ["Bearer", apiKey].join(" "),
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            from,
+            to: [to],
+            subject,
+            html,
+            ...(text ? {text} : {})
+        }),
+        signal: AbortSignal.timeout(15000)
+    });
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        const reason = result?.message || result?.name || "Unknown provider error";
+        throw new Error(`Resend API request failed (${response.status}): ${reason}`);
+    }
+
+    console.log("Verification email accepted by Resend:", result?.id || "ID unavailable");
 }
