@@ -16,7 +16,9 @@
 import { io } from "socket.io-client";
 
 export const socketconnection = () => {
-    const socket = io("https://perplexity-chat-app.onrender.com", {
+    const API_URL = import.meta.env.VITE_API_URL
+        || (import.meta.env.DEV ? "http://localhost:3000" : "https://perplexity-chat-app.onrender.com");
+    const socket = io(API_URL, {
         withCredentials: true
     });
 

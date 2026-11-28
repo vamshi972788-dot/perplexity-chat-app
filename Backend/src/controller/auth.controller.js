@@ -7,6 +7,8 @@ import {sendEmail} from "../services/mail.services.js"
 export async function register(req,res,next){
 
     const {username,email,password} = req.body;
+    const appUrl = (process.env.APP_URL || "https://perplexity-chat-app.onrender.com").replace(/\/$/, "");
+    const apiUrl = (process.env.API_URL || appUrl).replace(/\/$/, "");
 
     const isallredayregister = await usermodel.findOne({
         $or:[
@@ -36,7 +38,7 @@ export async function register(req,res,next){
                  <p>Hi ${username}</p>
                  <p>Thank you for registering <strong>perpelxity.we are excited have you on perplexity </strong> </p>
                  <p>please verify your email address by cilcking the link below </p>
-                 <a href="https://perplexity-chat-app.onrender.com/api/auth/verify-email?token=${emailverficationToken}">Verify Email</a>
+                 <a href="${apiUrl}/api/auth/verify-email?token=${emailverficationToken}">Verify Email</a>
                  <p>best regards,<br>The perplexity Team</p>
 
             `
@@ -74,8 +76,15 @@ export async function register(req,res,next){
 export async function verifyemail(req,res){
 
     const {token} = req.query;
+    const appUrl = (process.env.APP_URL || "https://perplexity-chat-app.onrender.com").replace(/\/$/, "");
 
-    const decoded = jwt.verify(token,process.env.JWT_SECRET);
+    let decoded;
+
+    try {
+        decoded = jwt.verify(token,process.env.JWT_SECRET);
+    } catch (error) {
+        return res.redirect(`${appUrl}/login?verified=invalid`);
+    }
 
     const user = await usermodel.findOne({email: decoded.email});
 
@@ -91,11 +100,7 @@ export async function verifyemail(req,res){
 
     await user.save()
 
-    res.send(`
-        <h1>Email Verified Successfully</h1>
-        <p>your email has been verified.you can now log in your account </P>
-        <a href="https://perplexity-chat-app.onrender.com/login">Go To Login</a>
-        `);
+    res.redirect(`${appUrl}/login?verified=true`);
 }
 
 export async function login(req,res){
@@ -135,12 +140,14 @@ export async function login(req,res){
         username:user.username
     },process.env.JWT_SECRET,{expiresIn:"1d"})
 
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.cookie("token", token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    maxAge: 24 * 60 * 60 * 1000
-});
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        maxAge: 24 * 60 * 60 * 1000
+    });
 
     return res.status(200).json({
         message:"user logged In successfully",
@@ -184,11 +191,13 @@ export async function getme(req,res){
 }
 
 export function logout(req, res){
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.clearCookie("token", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none"
-});
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax"
+    });
     return res.status(200).json({
         message:"user logged out successfully",
         success:true

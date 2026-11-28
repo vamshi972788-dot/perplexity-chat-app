@@ -1,8 +1,7 @@
 
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
-import { useSelector } from 'react-redux'
-import { useNavigate, Navigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 
 
@@ -10,12 +9,12 @@ const Login = () => {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
-
-  const user = useSelector((state) => state.auth.user)
-  const loading = useSelector((state) => state.auth.loading)
-
-
+  const [searchParams] = useSearchParams()
+  const [message, setMessage] = useState(() => {
+    if (searchParams.get('verified') === 'true') return 'Email verified successfully. You can now sign in.'
+    if (searchParams.get('verified') === 'invalid') return 'Verification link is invalid or expired.'
+    return ''
+  })
 
   const {handleLogin} = useAuth()
 

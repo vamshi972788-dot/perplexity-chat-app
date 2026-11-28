@@ -1,8 +1,11 @@
 
 import axios from "axios";
 
+const API_URL = import.meta.env.VITE_API_URL
+    || (import.meta.env.DEV ? "http://localhost:3000" : "https://perplexity-chat-app.onrender.com");
+
 const api = axios.create({
-    baseURL: "https://perplexity-chat-app.onrender.com",
+    baseURL: API_URL,
     withCredentials: true,
 })
 
