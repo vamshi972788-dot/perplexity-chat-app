@@ -3,7 +3,7 @@ import { Server } from "socket.io";
 
 let io;
 const allowedOrigins = [
-    "https://perplexity-chat-app.onrender.com",
+    process.env.APP_URL || "https://perplexity-chat-app-1.onrender.com",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:4173",

@@ -3,11 +3,24 @@ import usermodel from "../models/user.models.js";
 import jwt from "jsonwebtoken";
 import {sendEmail} from "../services/mail.services.js"
 
+function getPublicUrl(req){
+    const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0];
+    const forwardedHost = req.get("x-forwarded-host")?.split(",")[0];
+    const protocol = forwardedProto || req.protocol;
+    const host = forwardedHost || req.get("host");
+
+    if (process.env.APP_URL) {
+        return process.env.APP_URL.replace(/\/$/, "");
+    }
+
+    return `${protocol}://${host}`.replace(/\/$/, "");
+}
+
 
 export async function register(req,res,next){
 
     const {username,email,password} = req.body;
-    const appUrl = (process.env.APP_URL || "https://perplexity-chat-app.onrender.com").replace(/\/$/, "");
+    const appUrl = getPublicUrl(req);
     const apiUrl = (process.env.API_URL || appUrl).replace(/\/$/, "");
 
     const isallredayregister = await usermodel.findOne({
@@ -76,7 +89,7 @@ export async function register(req,res,next){
 export async function verifyemail(req,res){
 
     const {token} = req.query;
-    const appUrl = (process.env.APP_URL || "https://perplexity-chat-app.onrender.com").replace(/\/$/, "");
+    const appUrl = getPublicUrl(req);
 
     let decoded;
 

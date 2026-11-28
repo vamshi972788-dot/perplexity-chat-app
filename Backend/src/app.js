@@ -34,7 +34,7 @@ import morgan from "morgan";
 import chatRouter from "./routes/chat.routes.js";
 
 const app = express();
-const appUrl = (process.env.APP_URL || "https://perplexity-chat-app.onrender.com").replace(/\/$/, "");
+const appUrl = (process.env.APP_URL || "https://perplexity-chat-app-1.onrender.com").replace(/\/$/, "");
 const allowedOrigins = [
     appUrl,
     "http://localhost:5173",
