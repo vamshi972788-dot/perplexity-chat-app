@@ -8,14 +8,15 @@ export function useAuth(){
 
     const dispatch = useDispatch();
 
-    async function handleRegister({username,email,password}){
+    async function handleRegister({username,email,password,confirmPassword}){
 
         try{
             dispatch(setLoading(true))
-            const response = await register({username,email,password})
+            const response = await register({username,email,password,confirmPassword})
+            dispatch(setUser(null))
             return {
                 success: response.success,
-                message: response.message || 'Account created. Please check your email to verify it.',
+                message: response.message || 'Account created successfully.',
             }
         } catch (error) {
             const message = error.response?.data?.message

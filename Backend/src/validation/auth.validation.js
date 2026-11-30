@@ -24,12 +24,21 @@ export const registerValidation = [
         .isEmail().withMessage("Please enter a valid email"),
 
     body("password")
-    .notEmpty()
-    .withMessage("Password is required")
-    .isLength({ min: 6, max: 72 })
-    .withMessage("Password must be at least 6 characters"),
+        .notEmpty()
+        .withMessage("Password is required")
+        .isLength({ min: 6, max: 72 })
+        .withMessage("Password must be between 6 and 72 characters"),
 
-        vaildate
+    body("confirmPassword")
+        .optional()
+        .custom((value, { req }) => {
+            if (value !== req.body.password) {
+                throw new Error("Passwords do not match");
+            }
+            return true;
+        }),
+
+    vaildate
 ];
 
 // Login validator

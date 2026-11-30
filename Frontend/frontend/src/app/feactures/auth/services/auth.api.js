@@ -2,17 +2,17 @@
 import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL
-    || (import.meta.env.DEV ? "http://localhost:3000" : window.location.origin);
+    || window.location.origin;
 
 const api = axios.create({
     baseURL: API_URL,
     withCredentials: true,
 })
 
-export async function register({username,email,password}){
+export async function register({username,email,password,confirmPassword}){
 
     const response = await api.post("/api/auth/register",{
-        username,email,password
+        username,email,password,confirmPassword
     })
     return response.data;
 }

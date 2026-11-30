@@ -56,6 +56,13 @@ app.use(cors({
 
 app.use(morgan("dev"));
 
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        status:"ok",
+        success:true
+    });
+});
+
 app.use("/api/auth", authRouter);
 app.use("/api/chats", chatRouter);
 

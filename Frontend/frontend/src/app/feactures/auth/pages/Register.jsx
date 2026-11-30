@@ -10,6 +10,7 @@ const Register = () => {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isRegistered, setIsRegistered] = useState(false)
@@ -21,9 +22,17 @@ const Register = () => {
     setIsSubmitting(true)
 
     try {
-      const result = await handleRegister({ username, email, password })
+      if (password !== confirmPassword) {
+        setMessage('Passwords do not match.')
+        return
+      }
+
+      const result = await handleRegister({ username, email, password, confirmPassword })
       setMessage(result.message)
       setIsRegistered(result.success)
+      if (result.success) {
+        navigate('/login', { replace: true })
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -78,9 +87,25 @@ const Register = () => {
               type="password"
               autoComplete="new-password"
               required
+              minLength={6}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Create a password"
+              className="w-full rounded-xl border border-white/10 bg-[#171919] px-4 py-3 text-white outline-none transition placeholder:text-white/40 focus:border-[#20B8CD] focus:ring-2 focus:ring-[#20B8CD]/20"
+            />
+          </div>
+          <div>
+            <label htmlFor="register-confirm-password" className="mb-2 block text-sm font-medium text-white/90">Confirm password</label>
+            <input
+              id="register-confirm-password"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={6}
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              placeholder="Repeat your password"
               className="w-full rounded-xl border border-white/10 bg-[#171919] px-4 py-3 text-white outline-none transition placeholder:text-white/40 focus:border-[#20B8CD] focus:ring-2 focus:ring-[#20B8CD]/20"
             />
           </div>
