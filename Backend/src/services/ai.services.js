@@ -9,12 +9,20 @@ const geminimodel = new ChatGoogle({
     apiKey: process.env.GEMINI_API_KEY
 });
 
-const mistralmodel = new ChatMistralAI({
-    model: "ministral-3b-2410",
-    apiKey: process.env.MISTRAL_API_KEY,
-    temperature: 0,
-    maxTokens: 30
-});
+let mistralmodel;
+
+function getMistralModel() {
+    if (!mistralmodel) {
+        mistralmodel = new ChatMistralAI({
+            model: "ministral-3-3b-25-12",
+            apiKey: process.env.MISTRAL_API_KEY,
+            temperature: 0,
+            maxTokens: 1024
+        });
+    }
+
+    return mistralmodel;
+}
 
 export class TavilySearchError extends Error {
     constructor(message) {
@@ -30,11 +38,44 @@ export class AIServiceConfigurationError extends Error {
     }
 }
 
-function assertGeminiConfigured() {
-    if (!process.env.GEMINI_API_KEY) {
+function hasAPIKey(name) {
+    return Boolean(process.env[name]?.trim());
+}
+
+function isUnsupportedGeminiLocationError(error) {
+    const message = error?.message || error?.data?.error?.message || "";
+    return /user location is not supported for the api use/i.test(message);
+}
+
+async function invokeAI(messages) {
+    const hasGeminiKey = hasAPIKey("GEMINI_API_KEY");
+    const hasMistralKey = hasAPIKey("MISTRAL_API_KEY");
+
+    if (!hasGeminiKey && !hasMistralKey) {
         throw new AIServiceConfigurationError(
-            "AI service is not configured. Add GEMINI_API_KEY to the backend environment."
+            "AI service is not configured. Add GEMINI_API_KEY or MISTRAL_API_KEY to the backend environment."
         );
+    }
+
+    if (!hasGeminiKey) {
+        return getMistralModel().invoke(messages);
+    }
+
+    try {
+        return await geminimodel.invoke(messages);
+    } catch (error) {
+        if (!isUnsupportedGeminiLocationError(error)) {
+            throw error;
+        }
+
+        if (!hasMistralKey) {
+            throw new AIServiceConfigurationError(
+                "Gemini is unavailable from this server location. Add MISTRAL_API_KEY to the backend environment."
+            );
+        }
+
+        console.warn("Gemini is unavailable from this server location; using Mistral.");
+        return getMistralModel().invoke(messages);
     }
 }
 
@@ -67,8 +108,6 @@ function assertGeminiConfigured() {
 
 
 export async function genrateResponse(messages, searchResults = []) {
-    assertGeminiConfigured();
-
     if (!Array.isArray(messages) || messages.length === 0) {
         throw new Error("Messages array is empty or invalid");
     }
@@ -105,7 +144,7 @@ export async function genrateResponse(messages, searchResults = []) {
         ]
         : formattedMessages;
 
-    const response = await geminimodel.invoke(promptMessages);
+    const response = await invokeAI(promptMessages);
 
     if (typeof response.content === "string") {
         return response.content;
@@ -164,9 +203,7 @@ export async function genrateChatTitle(message) {
         return "New Chat";
     }
 
-    assertGeminiConfigured();
-
-    const response = await geminimodel.invoke(
+    const response = await invokeAI(
         `Create a short title of 3 to 6 words for this chat.
 Return only the title.
 
