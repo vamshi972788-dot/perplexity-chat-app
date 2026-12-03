@@ -60,7 +60,8 @@ import {
     genrateResponse,
     genrateChatTitle,
     searchWeb,
-    TavilySearchError
+    TavilySearchError,
+    AIServiceConfigurationError
 } from "../services/ai.services.js";
 
 export async function sendMessages(req, res) {
@@ -147,10 +148,11 @@ export async function sendMessages(req, res) {
     } catch (error) {
         console.error("sendMessages error:", error);
         const isTavilyError = error instanceof TavilySearchError;
+        const isAIConfigurationError = error instanceof AIServiceConfigurationError;
 
-        return res.status(isTavilyError ? 503 : 500).json({
+        return res.status(isTavilyError || isAIConfigurationError ? 503 : 500).json({
             success: false,
-            message: isTavilyError
+            message: isTavilyError || isAIConfigurationError
                 ? error.message
                 : "Failed to send message"
         });

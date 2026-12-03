@@ -23,6 +23,21 @@ export class TavilySearchError extends Error {
     }
 }
 
+export class AIServiceConfigurationError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "AIServiceConfigurationError";
+    }
+}
+
+function assertGeminiConfigured() {
+    if (!process.env.GEMINI_API_KEY) {
+        throw new AIServiceConfigurationError(
+            "AI service is not configured. Add GEMINI_API_KEY to the backend environment."
+        );
+    }
+}
+
 
 // export async function genrateResponse(message){
 
@@ -52,6 +67,8 @@ export class TavilySearchError extends Error {
 
 
 export async function genrateResponse(messages, searchResults = []) {
+    assertGeminiConfigured();
+
     if (!Array.isArray(messages) || messages.length === 0) {
         throw new Error("Messages array is empty or invalid");
     }
@@ -146,6 +163,8 @@ export async function genrateChatTitle(message) {
     if (typeof message !== "string" || !message.trim()) {
         return "New Chat";
     }
+
+    assertGeminiConfigured();
 
     const response = await geminimodel.invoke(
         `Create a short title of 3 to 6 words for this chat.
