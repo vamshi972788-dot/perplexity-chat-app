@@ -1,27 +1,20 @@
 import "dotenv/config";
-import { ChatGoogle } from "@langchain/google/node";
-import { ChatMistralAI } from "@langchain/mistralai";
+import { ChatGroq } from "@langchain/groq";
 import { HumanMessage,SystemMessage,AIMessage } from "@langchain/core/messages";
 
 
-const geminimodel = new ChatGoogle({
-    model:  "gemini-3.5-flash-lite",
-    apiKey: process.env.GEMINI_API_KEY
-});
+let groqModel;
 
-let mistralmodel;
-
-function getMistralModel() {
-    if (!mistralmodel) {
-        mistralmodel = new ChatMistralAI({
-            model: "mistral-small-latest",
-            apiKey: process.env.MISTRAL_API_KEY,
-            temperature: 0,
+function getGroqModel() {
+    if (!groqModel) {
+        groqModel = new ChatGroq({
+            model: "openai/gpt-oss-20b",
+            apiKey: process.env.GROQ_API_KEY,
             maxTokens: 1024
         });
     }
 
-    return mistralmodel;
+    return groqModel;
 }
 
 export class TavilySearchError extends Error {
@@ -49,54 +42,20 @@ function hasAPIKey(name) {
     return Boolean(process.env[name]?.trim());
 }
 
-function isUnsupportedGeminiLocationError(error) {
-    const message = error?.message || error?.data?.error?.message || "";
-    return /user location is not supported for the api use/i.test(message);
-}
-
 async function invokeAI(messages) {
-    const hasGeminiKey = hasAPIKey("GEMINI_API_KEY");
-    const hasMistralKey = hasAPIKey("MISTRAL_API_KEY");
-
-    if (!hasGeminiKey && !hasMistralKey) {
+    if (!hasAPIKey("GROQ_API_KEY")) {
         throw new AIServiceConfigurationError(
-            "AI service is not configured. Add GEMINI_API_KEY or MISTRAL_API_KEY to the backend environment."
+            "AI service is not configured. Add GROQ_API_KEY to the backend environment."
         );
     }
 
-    if (!hasGeminiKey) {
-        try {
-            return await getMistralModel().invoke(messages);
-        } catch (error) {
-            console.error("Mistral request failed:", error);
-            throw new AIServiceUnavailableError(
-                "The AI service is temporarily unavailable. Please try again later."
-            );
-        }
-    }
-
     try {
-        return await geminimodel.invoke(messages);
+        return await getGroqModel().invoke(messages);
     } catch (error) {
-        if (!hasMistralKey) {
-            if (isUnsupportedGeminiLocationError(error)) {
-                throw new AIServiceConfigurationError(
-                    "Gemini is unavailable from this server location. Add MISTRAL_API_KEY to the backend environment."
-                );
-            }
-
-            throw error;
-        }
-
-        console.warn("Gemini request failed; using Mistral as a fallback.", error);
-        try {
-            return await getMistralModel().invoke(messages);
-        } catch (fallbackError) {
-            console.error("Mistral fallback request failed:", fallbackError);
-            throw new AIServiceUnavailableError(
-                "The AI service is temporarily unavailable. Please try again later."
-            );
-        }
+        console.error("Groq request failed:", error);
+        throw new AIServiceUnavailableError(
+            "The AI service is temporarily unavailable. Please try again later."
+        );
     }
 }
 
