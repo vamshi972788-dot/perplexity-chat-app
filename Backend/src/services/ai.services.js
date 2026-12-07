@@ -14,7 +14,7 @@ let mistralmodel;
 function getMistralModel() {
     if (!mistralmodel) {
         mistralmodel = new ChatMistralAI({
-            model: "ministral-3-3b-25-12",
+            model: "mistral-small-latest",
             apiKey: process.env.MISTRAL_API_KEY,
             temperature: 0,
             maxTokens: 1024
