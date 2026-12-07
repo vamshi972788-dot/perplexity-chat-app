@@ -38,6 +38,13 @@ export class AIServiceConfigurationError extends Error {
     }
 }
 
+export class AIServiceUnavailableError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "AIServiceUnavailableError";
+    }
+}
+
 function hasAPIKey(name) {
     return Boolean(process.env[name]?.trim());
 }
@@ -58,24 +65,38 @@ async function invokeAI(messages) {
     }
 
     if (!hasGeminiKey) {
-        return getMistralModel().invoke(messages);
+        try {
+            return await getMistralModel().invoke(messages);
+        } catch (error) {
+            console.error("Mistral request failed:", error);
+            throw new AIServiceUnavailableError(
+                "The AI service is temporarily unavailable. Please try again later."
+            );
+        }
     }
 
     try {
         return await geminimodel.invoke(messages);
     } catch (error) {
-        if (!isUnsupportedGeminiLocationError(error)) {
+        if (!hasMistralKey) {
+            if (isUnsupportedGeminiLocationError(error)) {
+                throw new AIServiceConfigurationError(
+                    "Gemini is unavailable from this server location. Add MISTRAL_API_KEY to the backend environment."
+                );
+            }
+
             throw error;
         }
 
-        if (!hasMistralKey) {
-            throw new AIServiceConfigurationError(
-                "Gemini is unavailable from this server location. Add MISTRAL_API_KEY to the backend environment."
+        console.warn("Gemini request failed; using Mistral as a fallback.", error);
+        try {
+            return await getMistralModel().invoke(messages);
+        } catch (fallbackError) {
+            console.error("Mistral fallback request failed:", fallbackError);
+            throw new AIServiceUnavailableError(
+                "The AI service is temporarily unavailable. Please try again later."
             );
         }
-
-        console.warn("Gemini is unavailable from this server location; using Mistral.");
-        return getMistralModel().invoke(messages);
     }
 }
 
