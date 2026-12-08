@@ -38,7 +38,7 @@ function ChatSidebar({
         <div className={`flex h-16 items-center ${isCollapsed ? 'justify-center' : 'justify-between px-4'}`}>
           <span className="flex items-center gap-2.5 font-semibold">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#20b8cd] font-bold text-[#101414]">
-              p
+              A
             </span>
             <span className={isCollapsed ? 'md:hidden' : ''}>AskNova</span>
           </span>
