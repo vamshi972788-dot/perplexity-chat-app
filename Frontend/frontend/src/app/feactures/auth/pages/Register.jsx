@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useAuth } from '../hooks/useAuth.js'
@@ -15,6 +15,10 @@ const Register = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isRegistered, setIsRegistered] = useState(false)
   const loading = useSelector((state) => state.auth.loading)
+
+  useEffect(() => {
+    document.title = 'Create Account | AskNova'
+  }, [])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -43,7 +47,7 @@ const Register = () => {
       <section className="relative w-full max-w-md rounded-3xl border border-white/10 bg-[#202222] p-8 shadow-2xl sm:p-10">
         <div className="mb-8">
           <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#20B8CD] text-xl font-bold text-[#101414]">
-            P
+            A
           </div>
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-[#20B8CD]">Get started</p>
           <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>

@@ -40,7 +40,7 @@ function ChatSidebar({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#20b8cd] font-bold text-[#101414]">
               p
             </span>
-            <span className={isCollapsed ? 'md:hidden' : ''}>Perplexity</span>
+            <span className={isCollapsed ? 'md:hidden' : ''}>AskNova</span>
           </span>
 
           <button

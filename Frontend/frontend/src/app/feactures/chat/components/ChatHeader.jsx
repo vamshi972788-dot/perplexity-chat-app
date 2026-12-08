@@ -14,7 +14,7 @@ function ChatHeader({ isDark, onToggleSidebar, onToggleTheme, title }) {
       <span className="hidden max-w-[60%] truncate text-sm font-medium text-slate-600 dark:text-slate-300 md:inline">
         {title || 'New Chat'}
       </span>
-      <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 md:hidden">Perplexity</span>
+      <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 md:hidden">AskNova</span>
       <button
         type="button"
         aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}

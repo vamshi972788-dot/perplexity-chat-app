@@ -15,6 +15,8 @@ function App() {
   const initialized = useSelector((state) => state.auth.initialized)
 
   useEffect(() => {
+    document.title = 'AskNova - AI Chat App'
+
     let isCurrent = true
 
     async function restoreSession() {

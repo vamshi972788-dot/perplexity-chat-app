@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { setUser } from '../../auth/auth.slice.js'
@@ -33,6 +33,10 @@ function Dashboard() {
     sendMessage,
     startNewChat,
   } = useChats()
+
+  useEffect(() => {
+    document.title = `${activeChat?.title || 'New Chat'} | AskNova`
+  }, [activeChat?.title])
 
   function toggleTheme() {
     setIsDark((currentMode) => {
@@ -110,7 +114,7 @@ function Dashboard() {
           <div className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col">
             {messages.length === 0 && !isLoadingMessages ? (
               <div className="my-auto">
-                <p className="mb-3 text-sm font-medium text-[#168b98]">Perplexity</p>
+                <p className="mb-3 text-sm font-medium text-[#168b98]">AskNova</p>
                 <h1 className="mb-6 text-3xl font-semibold tracking-tight text-slate-800 dark:text-slate-100 sm:text-4xl">
                   What do you want to know?
                 </h1>
